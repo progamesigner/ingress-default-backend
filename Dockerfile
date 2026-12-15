@@ -1,4 +1,4 @@
-FROM rust:1.61 AS builder
+FROM rust:1.100.1-bookworm AS builder
 
 WORKDIR /build
 
@@ -11,7 +11,7 @@ COPY Cargo.* ./
 
 RUN mkdir src \
     && echo "fn main() {}" > src/main.rs \
-    && cargo build --target x86_64-unknown-linux-musl --release && \
+    && cargo build --locked --target x86_64-unknown-linux-musl --release && \
     rm src/*.rs
 
 COPY src/ ./src/
@@ -19,6 +19,7 @@ COPY src/ ./src/
 RUN touch src/*.rs && \
     export PATH=$PWD/bin:$PATH && \
     cargo install \
+        --locked \
         --target x86_64-unknown-linux-musl \
         --root $PWD \
         --path $PWD
