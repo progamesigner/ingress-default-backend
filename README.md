@@ -24,3 +24,5 @@ then creates the GitHub Release automatically.
 ## License
 
 The ingress-default-backend is licensed under the MIT license. Check the [LICENSE](LICENSE) file for details.
+
+The image includes this project’s license and bundled third-party notices in `/licenses`.

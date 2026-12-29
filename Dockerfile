@@ -24,9 +24,29 @@ RUN touch src/*.rs && \
         --root $PWD \
         --path $PWD
 
+FROM rust:1.100.1-bookworm AS licenses
+
+WORKDIR /build
+
+ARG CARGO_BUILD_JOBS=3
+ARG RAYON_NUM_THREADS=3
+
+RUN cargo install cargo-about --version 0.9.3 --features cli --locked
+
+COPY LICENSE /licenses/
+COPY --from=builder /usr/share/doc/musl/copyright /licenses/musl-copyright
+COPY Cargo.* about.toml about.hbs ./
+COPY src/ ./src/
+RUN cargo about generate --locked --fail --target x86_64-unknown-linux-musl -o /licenses/THIRD_PARTY_LICENSES.txt about.hbs && \
+    cp "$(rustc --print sysroot)/share/doc/rust/COPYRIGHT-library.html" /licenses/Rust-COPYRIGHT.html && \
+    cd /usr/local/cargo/registry/src/* && \
+    find . -iname 'NOTICE*' -exec cp --parents {} /licenses/ \;
+
 # -----------------------------------------------------------------------------
 
 FROM scratch
+
+COPY --from=licenses /licenses /licenses
 
 COPY --from=builder /etc/passwd /etc/group /etc/
 COPY --from=builder --chown=nobody:nogroup /build/bin/ingress-default-backend /bin/server
